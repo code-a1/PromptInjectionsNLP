@@ -1,0 +1,14 @@
+# Backend: PyTorch XPU (it requires also updated Intel GPU drivers)
+
+--index-url https://download.pytorch.org/whl/xpu
+
+torch==2.15.0
+
+transformers>=4.57.6
+
+datasets>=5.2.0
+seaborn==0.13.2
+matplotlib==3.11.2
+tqdm==4.70.1
+scikit-learn==1.9.1
+numpy==2.5.5
