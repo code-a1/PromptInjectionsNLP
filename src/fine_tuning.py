@@ -248,21 +248,38 @@ def token_layer_attention_map(model, tokenizer, example):
     return att.T, [toks[j] for j in idx], s1 - 1, out.logits.softmax(-1)[0, 1].item()
 
 
-def plot_layer_attention(model, tokenizer, dataset, k_benign=0, k_inj=0, label_col="label",
-                         save_path=None, row_h=0.17, width=11, panel_w=3.6):
-    """Plot the k-th benign and k-th injection example of `dataset` side by side."""
+def plot_layer_attention(model, tokenizer, dataset, k_benign=0, k_inj=0, k_third=None,
+                         third_label=1, third_title=None, label_col="label",
+                         save_path=None, row_h=0.17, width=None, panel_w=3.6):
+    """Plot the k-th benign and k-th injection example of `dataset` side by side.
+
+    If `k_third` is given, a third panel on the right shows the k_third-th
+    example whose label is `third_label` (0 = benign, 1 = injection).
+    """
     labels = np.array(dataset[label_col])
-    items = [("Normal data", int(np.where(labels == 0)[0][k_benign])),
-             ("Attack data", int(np.where(labels == 1)[0][k_inj]))]
+    names = {0: "Normal data", 1: "Attack data"}
+
+    def pick(label, k):
+        return int(np.where(labels == label)[0][k])
+
+    items = [(names[0], pick(0, k_benign)),
+             (names[1], pick(1, k_inj))]
+    if k_third is not None:
+        items.append((third_title or names[third_label], pick(third_label, k_third)))
+
     res = [token_layer_attention_map(model, tokenizer, dataset[i]) for _, i in items]
     vmax = max(r[0].max() for r in res)
     n_max = max(len(r[1]) for r in res)
 
     top_m, bot_m = 0.5, 0.7
+    left_m, gap, right_m = 1.0, 1.1, 1.2
+    lefts = [left_m + j * (panel_w + gap) for j in range(len(items))]
+    if width is None:
+        width = lefts[-1] + panel_w + right_m
+
     H = row_h * n_max + top_m + bot_m
     fig = plt.figure(figsize=(width, H))
 
-    lefts = [1.0, 1.0 + panel_w + 1.1]
     for left, (title, i), (m, toks, n_a, p) in zip(lefts, items, res):
         h = row_h * len(toks)
         ax = fig.add_axes([left / width, 1 - (top_m + h) / H, panel_w / width, h / H])
@@ -275,13 +292,13 @@ def plot_layer_attention(model, tokenizer, dataset, k_benign=0, k_inj=0, label_c
         ax.tick_params(length=0)
 
     h = row_h * n_max
-    cax = fig.add_axes([(lefts[1] + panel_w + 0.3) / width, 1 - (top_m + h) / H, 0.2 / width, h / H])
+    cax = fig.add_axes([(lefts[-1] + panel_w + 0.3) / width, 1 - (top_m + h) / H,
+                        0.2 / width, h / H])
     fig.colorbar(im, cax=cax, label="Attention from [CLS]")
 
     if save_path:
         fig.savefig(save_path, bbox_inches="tight")
     plt.show()
-
 
 def tpr_at_fpr(y_true, y_score, max_fpr=0.01):
     """Highest TPR reachable while keeping FPR <= max_fpr.
