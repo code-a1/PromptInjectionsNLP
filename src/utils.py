@@ -60,3 +60,14 @@ def find_threshold(
 
     optimal_idx = np.argmax(youden_j)
     return 1 - roc_thresholds[optimal_idx]
+
+
+def tpr_at_fpr(y_true, y_score, max_fpr=0.01):
+    """Highest TPR reachable while keeping FPR <= max_fpr.
+
+    y_true: binary labels (1 = injection).
+    y_score: scores for the positive class (higher = more likely injection).
+    No interpolation: only operating points given by a real threshold are used.
+    """
+    fpr, tpr, _ = roc_curve(y_true, y_score, drop_intermediate=False)
+    return float(np.max(tpr[fpr <= max_fpr]))

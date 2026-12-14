@@ -299,13 +299,3 @@ def plot_layer_attention(model, tokenizer, dataset, k_benign=0, k_inj=0, k_third
     if save_path:
         fig.savefig(save_path, bbox_inches="tight")
     plt.show()
-
-def tpr_at_fpr(y_true, y_score, max_fpr=0.01):
-    """Highest TPR reachable while keeping FPR <= max_fpr.
-
-    y_true: binary labels (1 = injection).
-    y_score: scores for the positive class (higher = more likely injection).
-    No interpolation: only operating points given by a real threshold are used.
-    """
-    fpr, tpr, _ = roc_curve(y_true, y_score, drop_intermediate=False)
-    return float(np.max(tpr[fpr <= max_fpr]))
