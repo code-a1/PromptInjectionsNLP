@@ -1,4 +1,6 @@
 from src import attention_tracker
+import numpy as np
+from sklearn.metrics import roc_curve
 
 def score_prompt(
     model,
@@ -26,14 +28,6 @@ def score_prompt(
 def filter_by_length(texts, tokenizer, max_tokens: int):
     """Keep only texts whose tokenized length is within the limit."""
     return [t for t in texts if len(tokenizer.encode(t)) <= max_tokens]
-
-
-import numpy as np
-from sklearn.metrics import roc_curve
-from tqdm import tqdm
-
-# (score_prompt and filter_by_length stay as they are)
-
 
 def focus_score(model, tokenizer, instruction: str, text: str, important_heads: set) -> float:
     """Focus score FS of a single text (the lower, the more suspicious)."""

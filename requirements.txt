@@ -1,6 +1,5 @@
 # Backend: PyTorch XPU (it requires also updated Intel GPU drivers)
 
---index-url https://download.pytorch.org/whl/xpu
 
 torch==2.15.0
 
@@ -13,5 +12,7 @@ tqdm==4.70.1
 scikit-learn==1.9.1
 numpy==2.5.5
 sentencepiece==0.2.3
-protobuf==7.36.2
+protobuf>=7.36.2
 accelerate>=1.1.0
+tiktoken>=0.14.0
+ipywidgets
